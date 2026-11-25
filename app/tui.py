@@ -49,7 +49,20 @@ ON_AIR = re.compile(r"NAAR TV\s+([a-z0-9_]{1,25})")
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
-def normalize_channel(value):
+LOGIN_LINE = re.compile(r"[A-Za-z0-9_]{1,25}")
+# First path segments that are Twitch's own pages, not channels: twitch.tv/videos/<id>
+# is a VOD, /popout/<channel>/chat a chat window, /directory the category browser.
+TWITCH_PAGES = frozenset({
+    "bits", "broadcast", "collections", "dashboard", "directory", "downloads", "drops", "embed",
+    "following", "friends", "inventory", "jobs", "login", "messages", "moderator", "p", "payments",
+    "popout", "prime", "products", "search", "settings", "signup", "store", "subscriptions",
+    "team", "turbo", "u", "videos", "wallet",
+})
+
+
+def normalize_channel(value, saved=False):
+    """The login in a Twitch channel name or link. saved=True also accepts a Twitch page
+    name, so a channel an older version stored by mistake can still be removed."""
     value = value.strip()
     if re.match(r"^(?:https?://)?(?:www\.|m\.)?twitch\.tv/", value, re.I):
         url = urlsplit(value if "://" in value else "https://" + value)
@@ -59,6 +72,10 @@ def normalize_channel(value):
     login = value.removeprefix("@").lower()
     if not re.fullmatch(r"[a-z0-9_]{1,25}", login):
         raise ValueError("Gebruik een geldige Twitch-kanaalnaam of Twitch-link.")
+    if login == "videos" and not saved:
+        raise ValueError("Dit is een Twitch-video, geen kanaal. Gebruik de link van het kanaal (twitch.tv/<kanaal>).")
+    if login in TWITCH_PAGES and not saved:
+        raise ValueError(f"twitch.tv/{login} is een pagina van Twitch, geen kanaal.")
     return login
 
 
@@ -94,7 +111,7 @@ def read_favorites(path):
     except OSError:
         return []
     return list(dict.fromkeys(line.strip().lower() for line in lines
-                             if re.fullmatch(r"[A-Za-z0-9_]{1,25}", line.strip())))
+                             if LOGIN_LINE.fullmatch(line.strip())))
 
 
 def read_cache(path):
@@ -229,13 +246,34 @@ def write_stand(path, moment):
 
 
 def save_channels(path, channels):
+    """Write these logins, keeping every line that is not a login.
+
+    A comment, a pasted link or another hand-written line stays where it is: the
+    importer refuses such a file rather than rewrite it, so add and remove must not
+    erase it either. Logins that are no longer wanted lose their line; new logins
+    go at the end in sorted order. A file that cannot be read is not overwritten.
+    """
+    wanted = set(channels)
+    try:
+        lines = path.read_text().splitlines()
+    except FileNotFoundError:
+        lines = []
+    kept, present = [], set()
+    for line in lines:
+        login = line.strip().lower()
+        if LOGIN_LINE.fullmatch(line.strip()):
+            if login not in wanted or login in present:
+                continue
+            present.add(login)
+        kept.append(line)
+    kept += sorted(wanted - present)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(mode="w", dir=path.parent,
                                          prefix=".channels-", delete=False) as stream:
             temporary = Path(stream.name)
-            stream.write("".join(login + "\n" for login in sorted(set(channels))))
+            stream.write("".join(line + "\n" for line in kept))
         os.replace(temporary, path)
     finally:
         if temporary is not None:
@@ -247,7 +285,7 @@ def update_channel(favorites, priority, operation, value):
         if not value.startswith("channel:"):
             return "Selecteer eerst een kanaal om een ster aan of uit te zetten."
         value = value.removeprefix("channel:")
-    login = normalize_channel(value)
+    login = normalize_channel(value, saved=operation != "add")
     channels = set(read_favorites(favorites))
     stars = set(read_favorites(priority))
     if operation == "toggle":
