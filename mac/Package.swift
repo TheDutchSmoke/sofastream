@@ -12,6 +12,6 @@ let package = Package(
         .target(name: "SofaStreamKit"),
         .target(name: "SofaStreamMac", dependencies: ["SofaStreamKit"]),
         .executableTarget(name: "SofaStream", dependencies: ["SofaStreamKit", "SofaStreamMac"]),
-        .testTarget(name: "SofaStreamTests", dependencies: ["SofaStreamKit", "SofaStreamMac"]),
+        .testTarget(name: "SofaStreamTests", dependencies: ["SofaStream", "SofaStreamKit", "SofaStreamMac"]),
     ]
 )

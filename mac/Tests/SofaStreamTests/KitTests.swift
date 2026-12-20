@@ -69,6 +69,24 @@ import Testing
         #expect(await counter.sizes == [50, 29])
     }
 
+    @Test func searchesAllOfTwitch() async throws {
+        let stream = #"{"type":"live","viewersCount":7,"title":"t","createdAt":"2026-12-20T19:00:00Z","game":{"name":"Chess"}}"#
+        let json = """
+            {"data":{
+              "searchStreams":{"edges":[{"node":{"broadcaster":{"login":"a","displayName":"A","stream":\(stream)}}},{"node":{"broadcaster":null}}]},
+              "searchUsers":{"edges":[{"node":{"login":"a","displayName":"A","stream":\(stream)}},{"node":{"login":"b","displayName":"B","stream":null}}]},
+              "game":{"streams":{"edges":[{"node":{"broadcaster":{"login":"c","displayName":"C","stream":\(stream)}}}]}}}}
+            """
+        let found = try await TwitchClient { _ in Data(json.utf8) }.search("chess")
+        #expect(found.map(\.login) == ["a", "c", "b"])
+        #expect(found.map { $0.live?.viewers } == [7, 7, nil])
+    }
+
+    @Test func searchWithoutGameOrResults() async throws {
+        let json = #"{"data":{"searchStreams":{"edges":[]},"searchUsers":{"edges":[]},"game":null}}"#
+        #expect(try await TwitchClient { _ in Data(json.utf8) }.search("niets").isEmpty)
+    }
+
     @Test func reportsBadAnswer() async {
         let client = TwitchClient { _ in Data(#"{"errors":[{"message":"nee"}]}"#.utf8) }
         await #expect(throws: (any Error).self) { try await client.details(for: ["a"]) }

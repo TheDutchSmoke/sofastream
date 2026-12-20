@@ -90,7 +90,8 @@ public struct ChannelGroups: Equatable, Sendable {
 }
 
 extension Channel {
-    fileprivate func matches(_ needle: String) -> Bool {
+    /// `needle` in lower case, without spaces around it.
+    public func matches(_ needle: String) -> Bool {
         login.contains(needle)
             || name.lowercased().contains(needle)
             || (live?.game?.lowercased().contains(needle) ?? false)
