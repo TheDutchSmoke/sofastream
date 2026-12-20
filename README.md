@@ -125,6 +125,10 @@ Een nieuwere kanaalkeuze of `tv stop` gaat altijd voor op een start die nog bezi
 ook in een ander venster of bij het eenmalig herstarten na een profielkeuze.
 Ctrl-C tijdens het starten stopt Streamlink als de tv nog niet verbonden is.
 
+## Mac-app (in ontwikkeling)
+
+Een venster en menubalk-icoon met dezelfde kanalenlijst: zie [mac/README.md](mac/README.md).
+
 ## Development: @dev
 
 `main` bevat releases. Nieuw werk gebeurt op `development` en komt alleen via een

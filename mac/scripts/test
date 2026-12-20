@@ -1,0 +1,4 @@
+#!/bin/zsh -f
+set -e
+export SDKROOT="$("${0:A:h}/sdk")"
+exec swift test --package-path "${0:A:h:h}" "$@"

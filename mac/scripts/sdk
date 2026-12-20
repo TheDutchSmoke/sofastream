@@ -1,0 +1,13 @@
+#!/bin/zsh -f
+# Prints the SDK to build with. Without Xcode, SwiftUI of the macOS 27 SDK does not compile (its
+# macros ship with Xcode only), so use the newest older SDK of the Command Line Tools.
+if [[ "$(xcode-select -p)" == *Xcode*.app* || -n "$DEVELOPER_DIR" ]]; then
+    xcrun --sdk macosx --show-sdk-path
+    exit
+fi
+for sdk in /Library/Developer/CommandLineTools/SDKs/MacOSX<15-26>.*.sdk(NnOn); do
+    print -r -- "$sdk"
+    exit
+done
+echo "Geen geschikte SDK gevonden. Installeer Xcode." >&2
+exit 1

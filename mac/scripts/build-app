@@ -1,0 +1,21 @@
+#!/bin/zsh -f
+# Builds mac/dist/SofaStream.app. Does not install or open it.
+set -e
+root="${0:A:h:h}"
+export SDKROOT="$("$root/scripts/sdk")"
+version="$(<"$root/../VERSION")"
+
+# Its own build folder, so tests can run at the same time.
+build=(swift build --package-path "$root" --scratch-path "$root/.build/app" -c release)
+"${build[@]}" --product SofaStream
+binary="$("${build[@]}" --show-bin-path)/SofaStream"
+
+app="$root/dist/SofaStream.app"
+rm -rf "$app"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+cp "$binary" "$app/Contents/MacOS/SofaStream"
+cp "$root/Info.plist" "$app/Contents/Info.plist"
+[[ -f "$root/AppIcon.icns" ]] && cp "$root/AppIcon.icns" "$app/Contents/Resources/"
+plutil -replace CFBundleShortVersionString -string "${version%%-*}" "$app/Contents/Info.plist"
+codesign --force --sign "${SIGN_IDENTITY:--}" "$app"
+echo "Klaar: $app"

@@ -53,3 +53,11 @@ jobs:
           ./bin/tv-dev --version
           python3 app/test_interaction.py
           python3 app/test_interaction.py --narrow
+  mac-app:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests (fake tv, no network)
+        run: ./mac/scripts/test
+      - name: Build the app
+        run: ./mac/scripts/build-app
