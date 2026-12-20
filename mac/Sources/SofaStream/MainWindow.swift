@@ -8,7 +8,7 @@ struct MainWindow: View {
 
     var body: some View {
         NavigationSplitView {
-            sidebar.navigationSplitViewColumnWidth(min: 160, ideal: 190, max: 260)
+            sidebar.navigationSplitViewColumnWidth(min: 185, ideal: 195, max: 260)
         } detail: {
             detail
                 .safeAreaInset(edge: .bottom, spacing: 0) { StatusBar(model: model) }
@@ -16,7 +16,7 @@ struct MainWindow: View {
                 .navigationSubtitle(subtitle)
         }
         .toolbar { toolbar }
-        .searchable(text: $browser.search, placement: .toolbar, prompt: "Zoek op heel Twitch")
+        .searchable(text: $browser.search, placement: .toolbar, prompt: "Zoeken")
         .searchFocused($isSearchFocused)
         .onSubmit(of: .search) { watchSelection() }
         .onChange(of: browser.search) { browser.selectBestResult(in: browser.rows(from: model.channels)) }
@@ -63,7 +63,7 @@ struct MainWindow: View {
         } else if !rows.isEmpty || !found.isEmpty {
             ChannelTable(model: model, browser: browser, rows: rows, found: found)
         } else if model.isSearchingTwitch {
-            ProgressView("Zoeken op Twitch…").frame(maxWidth: .infinity, maxHeight: .infinity)
+            ProgressView("Zoeken…").frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let login = browser.newChannel(notIn: model.channels) {
             ContentUnavailableView {
                 Label("“\(login)” staat niet in je lijst", systemImage: "magnifyingglass")
@@ -91,8 +91,10 @@ struct MainWindow: View {
 
     private var subtitle: String {
         if browser.isSearching {
-            if model.isSearchingTwitch { return "Zoeken op Twitch…" }
-            return model.twitchSearchFailed ? "Alleen je eigen lijst: zoeken op Twitch lukt nu niet" : "In je lijst en op heel Twitch"
+            if model.isSearchingTwitch { return "Zoeken…" }
+            if model.twitchSearchFailed { return "Alleen je eigen kanalen: Twitch is niet bereikbaar" }
+            let count = browser.rows(from: model.channels).count + model.found.count
+            return count == 1 ? "1 resultaat" : "\(count) resultaten"
         }
         guard let time = model.updatedAt?.formatted(.dateTime.hour().minute().locale(.dutch)) else { return "" }
         return model.twitchFailed ? "Twitch niet bereikbaar, stand van \(time)" : "Bijgewerkt om \(time)"

@@ -37,6 +37,13 @@ import Testing
         #expect(browser.rows(from: channels).map(\.login) == ["weg"])
     }
 
+    @Test func searchShowsFavoritesFirst() {
+        let browser = Browser()
+        browser.search = "chess"  // the game of the live channels
+        browser.sortOrder = [KeyPathComparator(\.viewerOrder, order: .reverse)]
+        #expect(browser.rows(from: channels).map(\.login) == ["ster", "groot", "klein"])
+    }
+
     @Test func selectsTheExactNameThenTheFirstLiveChannel() {
         let browser = Browser()
         browser.search = "gotham"

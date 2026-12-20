@@ -10,7 +10,7 @@ geïnstalleerd zijn (`brew install TheDutchSmoke/sofastream/sofastream`).
 |---|---|
 | Kijk op tv | Dubbelklik, Enter, Cmd-Enter of de afspeelknop |
 | Stop stream | Cmd-punt, of Stop onderin |
-| Zoek op heel Twitch, op naam of game | Cmd-F; Enter start het geselecteerde kanaal |
+| Zoeken in favorieten, eigen kanalen en Twitch, op naam of game | Cmd-F; Enter start het geselecteerde kanaal |
 | Ster geven of weghalen | Klik op het sterretje of Cmd-D; een zoekresultaat komt zo in je lijst |
 | Kanaal toevoegen op naam of link | Cmd-N |
 | Live, Favorieten, Alle kanalen, Offline | Cmd-1 tot en met Cmd-4 |

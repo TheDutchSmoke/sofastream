@@ -57,8 +57,10 @@ final class Browser {
     var isSearching: Bool { !needle.isEmpty }
 
     /// A search looks through your whole list, so a result is never hidden in another part of it.
+    /// Its favorites come first, whatever column you sort by: they have their own heading.
     func rows(from channels: [Channel]) -> [Channel] {
-        sorted(channels.filter { isSearching ? $0.matches(needle) : kind.contains($0) })
+        let rows = sorted(channels.filter { isSearching ? $0.matches(needle) : kind.contains($0) })
+        return isSearching ? rows.filter(\.isStarred) + rows.filter { !$0.isStarred } : rows
     }
 
     func sorted(_ channels: [Channel]) -> [Channel] {

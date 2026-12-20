@@ -9,7 +9,7 @@ struct ChannelTable: View {
     @Bindable var browser: Browser
     let rows: [Channel]
     /// Search results from Twitch that are not in your list.
-    var found: [Channel] = []
+    let found: [Channel]
     @AppStorage("columns") private var columns = TableColumnCustomization<Channel>()
 
     var body: some View {
@@ -57,11 +57,13 @@ struct ChannelTable: View {
             }
             .width(min: 80, ideal: 180).customizationID("title")
         } rows: {
-            if found.isEmpty {
-                ForEach(rows)
+            if browser.isSearching {
+                let starred = rows.filter(\.isStarred), others = rows.filter { !$0.isStarred }
+                if !starred.isEmpty { Section("Favorieten") { ForEach(starred) } }
+                if !others.isEmpty { Section("Mijn kanalen") { ForEach(others) } }
+                if !found.isEmpty { Section("Twitch") { ForEach(found) } }
             } else {
-                if !rows.isEmpty { Section("In je lijst") { ForEach(rows) } }
-                Section("Op Twitch") { ForEach(found) }
+                ForEach(rows)
             }
         }
         .contextMenu(forSelectionType: Channel.ID.self) { logins in
