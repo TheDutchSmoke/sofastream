@@ -840,7 +840,7 @@ The result of `DEV · Versie en gescheiden testomgeving bekijken` (four lines, k
 ```
    INSTELLINGEN                             Apple TV: Woonkamer
   SofaStream 0.2.1-dev.2 · development
-  Instellingen: /Users/tristan/.config/sofastream-dev
+  Instellingen: /Users/you/.config/sofastream-dev
   Streamlink-poort: 8766
   Bijwerken: brew update && brew upgrade sofastream@dev
        INSTELLING

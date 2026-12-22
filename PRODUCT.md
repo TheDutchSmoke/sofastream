@@ -9,7 +9,7 @@ terminal emulator, drawn by fzf with rows rendered by `app/tui.py` and `app/sett
 
 ## Users
 
-Primarily the author (Tristan), watching Twitch on an Apple TV. Others may install it from the public Homebrew
+Primarily the author, watching Twitch on an Apple TV. Others may install it from the public Homebrew
 tap, but the design is tuned to the author's own use. Used both from a laptop on the couch (small or half-size
 terminal window: open, pick a channel, close) and from a large terminal window at a desk; both must work well.
 
