@@ -40,7 +40,7 @@ async function relaySource() {
 
 export async function getStreamStatus() {
   try {
-    const { stdout } = await run('/bin/launchctl', ['print', `gui/${process.getuid()}/${process.env.TV_LAUNCH_LABEL || "nl.tristan.streamlink-tv"}`], {
+    const { stdout } = await run('/bin/launchctl', ['print', `gui/${process.getuid()}/${process.env.TV_LAUNCH_LABEL || "nl.sofastream.tv"}`], {
       timeout: 1500, maxBuffer: 65536,
     });
     const stream = parseStreamStatus(stdout);
