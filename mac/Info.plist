@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleIdentifier</key><string>nl.tristan.sofastream</string>
+    <key>CFBundleIdentifier</key><string>nl.sofastream.app</string>
     <key>CFBundleName</key><string>SofaStream</string>
     <key>CFBundleExecutable</key><string>SofaStream</string>
     <key>CFBundlePackageType</key><string>APPL</string>
