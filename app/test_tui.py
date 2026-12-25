@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -71,6 +72,58 @@ class TuiTests(unittest.TestCase):
             tv.update_channel(favorites, priority, "remove", "one")
             self.assertEqual(tv.read_favorites(favorites), ["two"])
             self.assertEqual(tv.read_favorites(priority), [])
+
+    def test_twitch_pages_and_videos_are_not_channels(self):
+        """twitch.tv/videos/<id> is a VOD and /directory, /popout, … are Twitch's own pages, not logins."""
+        for link in ("https://www.twitch.tv/videos/2301234567", "twitch.tv/videos/2301234567?t=1h2m",
+                     "https://www.twitch.tv/directory", "https://www.twitch.tv/directory/category/chess",
+                     "https://www.twitch.tv/popout/star/chat", "https://www.twitch.tv/moderator/star",
+                     "https://www.twitch.tv/settings/profile", "https://m.twitch.tv/videos/2301234567"):
+            with self.subTest(link=link), self.assertRaises(ValueError):
+                tv.normalize_channel(link)
+        with self.assertRaisesRegex(ValueError, "video"):
+            tv.normalize_channel("https://www.twitch.tv/videos/2301234567")
+        self.assertEqual(tv.normalize_channel("https://www.twitch.tv/Star/videos"), "star")
+        self.assertEqual(tv.normalize_channel("https://www.twitch.tv/star/clip/Abc-123"), "star")
+
+    def test_cli_add_refuses_a_video_link_and_leaves_favorites_alone(self):
+        with tempfile.TemporaryDirectory() as directory:
+            favorites = Path(directory) / "favorites"
+            favorites.write_text("alpha\n")
+            result = subprocess.run([sys.executable, str(Path(__file__).with_name("tui.py")),
+                                     "--add", "https://www.twitch.tv/videos/2301234567"],
+                                    env={**os.environ, "TV_CONFIG_DIR": directory, "PYTHONDONTWRITEBYTECODE": "1"},
+                                    capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("video", result.stderr)
+            self.assertNotIn("opgeslagen", result.stdout)
+            self.assertEqual(favorites.read_text(), "alpha\n")
+            self.assertFalse((Path(directory) / "priority-favorites").exists())
+
+    def test_a_page_name_saved_by_an_older_version_can_still_be_removed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            favorites, priority = Path(directory) / "favorites", Path(directory) / "priority"
+            favorites.write_text("alpha\nvideos\n")
+            priority.write_text("videos\n")
+            self.assertEqual(tv.update_channel(favorites, priority, "remove", "videos"), "✓ videos verwijderd.")
+            self.assertEqual(tv.read_favorites(favorites), ["alpha"])
+            self.assertEqual(tv.read_favorites(priority), [])
+            with self.assertRaises(ValueError):
+                tv.update_channel(favorites, priority, "add", "videos")
+
+    def test_add_and_remove_keep_lines_they_do_not_recognize(self):
+        """The importer refuses a favorites file with comments or links; fav add/remove must not erase them."""
+        with tempfile.TemporaryDirectory() as directory:
+            favorites, priority = Path(directory) / "favorites", Path(directory) / "priority"
+            favorites.write_text("# mijn lijst\nalpha\nhttps://twitch.tv/handmatig\nbeta \n")
+            tv.update_channel(favorites, priority, "add", "gamma")
+            self.assertEqual(favorites.read_text(), "# mijn lijst\nalpha\nhttps://twitch.tv/handmatig\nbeta \ngamma\n")
+            self.assertEqual(tv.read_favorites(favorites), ["alpha", "beta", "gamma"])
+            tv.update_channel(favorites, priority, "remove", "alpha")
+            self.assertEqual(favorites.read_text(), "# mijn lijst\nhttps://twitch.tv/handmatig\nbeta \ngamma\n")
+            tv.update_channel(favorites, priority, "remove", "beta")
+            self.assertEqual(favorites.read_text(), "# mijn lijst\nhttps://twitch.tv/handmatig\ngamma\n")
+            self.assertEqual(priority.read_text(), "gamma\n")
 
     def test_alignment_and_remote_text_are_safe(self):
         self.statuses["high"]["game"] = "長いゲーム\t\n\x1b[2J" * 10
